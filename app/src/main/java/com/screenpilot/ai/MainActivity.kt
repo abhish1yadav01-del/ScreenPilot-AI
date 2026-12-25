@@ -17,7 +17,7 @@ class MainActivity:Activity(){
  private lateinit var checklist:TextView
  override fun onCreate(savedInstanceState:Bundle?){
   super.onCreate(savedInstanceState)
-  val root=LinearLayout(this).apply{orientation=1;gravity=Gravity.CENTER_HORIZONTAL;setPadding(20,24,20,24)}
+  val root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER_HORIZONTAL;setPadding(20,24,20,24)}
   root.addView(TextView(this).apply{text="ScreenPilot AI";textSize=28f})
   status=TextView(this).apply{text="Welcome. Complete the permission checklist, then enable the grid and voice listener.";setPadding(0,14,0,14)}
   root.addView(status)

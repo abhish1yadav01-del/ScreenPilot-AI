@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">ScreenPilot AI</string>
+    <string name="accessibility_description">Performs only explicit, parsed screen gestures requested through ScreenPilot AI.</string>
+</resources>

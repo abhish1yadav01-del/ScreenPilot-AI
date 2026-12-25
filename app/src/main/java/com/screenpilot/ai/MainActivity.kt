@@ -3,6 +3,7 @@ import android.Manifest
 import android.app.Activity
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import android.os.Build
@@ -37,7 +38,7 @@ class MainActivity:Activity(){
   btn("Resume screen preview"){startService(Intent(this,ScreenPreviewService::class.java).setAction("RESUME"))}
   btn("Stop screen preview"){stopService(Intent(this,ScreenPreviewService::class.java))}
   btn("Hide ID grid"){stopService(Intent(this,OverlayService::class.java))}
-  btn("Start voice listener"){if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=0)status.text="Grant microphone permission first." else{val i=Intent(this,VoiceCommandService::class.java);if(Build.VERSION.SDK_INT>=26)startForegroundService(i)else startService(i);status.text="Voice listener starting."}}
+  btn("Start voice listener"){if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED)status.text="Grant microphone permission first." else{val i=Intent(this,VoiceCommandService::class.java);if(Build.VERSION.SDK_INT>=26)startForegroundService(i)else startService(i);status.text="Voice listener starting."}}
   btn("Stop voice listener"){startService(Intent(this,VoiceCommandService::class.java).setAction("STOP"))}
   btn("EMERGENCY STOP all services"){stopService(Intent(this,VoiceCommandService::class.java));stopService(Intent(this,ScreenPreviewService::class.java));stopService(Intent(this,OverlayService::class.java));status.text="All ScreenPilot services stopped."}
   section("Settings")
@@ -70,7 +71,7 @@ class MainActivity:Activity(){
   val enabled=Settings.Secure.getString(contentResolver,Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
   val component=ComponentName(this,ScreenPilotAccessibilityService::class.java).flattenToString()
   val accessibility=enabled.split(":").any{it.equals(component,true)}
-  val mic=if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==0)"Granted" else "Needed"
+  val mic=if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)"Granted" else "Needed"
   val overlay=if(Settings.canDrawOverlays(this))"Granted" else "Needed"
   val a11y=if(accessibility)"Enabled" else "Needed"
   checklist.text="Permission checklist\nMicrophone: $mic\nOverlay: $overlay\nAccessibility: $a11y\nScreen capture: approve when starting preview."

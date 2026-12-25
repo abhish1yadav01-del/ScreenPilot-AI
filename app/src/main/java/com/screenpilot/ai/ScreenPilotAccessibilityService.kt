@@ -59,7 +59,7 @@ class ScreenPilotAccessibilityService:AccessibilityService(){
   val path=Path();var sx=w/2;var sy=h/2;var ex=sx;var ey=sy;val ms:Long
   when(cmd){is Cmd.Tap->{val a=p(cmd.id)?:return false;sx=a.first;sy=a.second;ex=sx;ey=sy;path.moveTo(sx,sy);ms=if(cmd.hold)850 else 80}
    is Cmd.Drag->{val a=p(cmd.a)?:return false;val b=p(cmd.b)?:return false;sx=a.first;sy=a.second;ex=b.first;ey=b.second;path.moveTo(sx,sy);path.lineTo(ex,ey);ms=650}
-   is Cmd.Swipe->{val a=when(cmd.d){"up"->Pair(w/2,h*.8f);"down"->Pair(w/2,h*.2f);"left"->Pair(w*.8f,h/2);else->Pair(w*.2f,h/2)};val b=when(cmd.d){"up"->Pair(w/2,h*.2f);"down"->Pair(w/2,h*.8f);"left"->Pair(w*.2f,h/2);else->Pair(w*.8f,h/2)};sx=a.first;sy=a.second;ex=b.first;ey=b.second;path.moveTo(sx,sy);path.lineTo(ex,ey);ms=(600-AppPrefs.sensitivity(this)*35).toLong().coerceIn(250,565)}
+   is Cmd.Swipe->{val a=when(cmd.d){"up"->Pair(w/2,h*.8f);"down"->Pair(w/2,h*.2f);"left"->Pair(w*.8f,h/2);else->Pair(w*.2f,h/2)};val b=when(cmd.d){"up"->Pair(w/2,h*.2f);"down"->Pair(w/2,h*.8f);"left"->Pair(w*.2f,h/2);else->Pair(w*.8f,h/2)};sx=a.first;sy=a.second;ex=b.first;ey=b.second;path.moveTo(sx,sy);path.lineTo(ex,ey);ms=AppPrefs.swipeDuration(this).toLong().coerceIn(250,1100)}
    is Cmd.UiTap->return tapUi(cmd.target,cmd.hold)}
   val before=treeHash();ActionLog.add(this,"DISPATCHED",cmd.toString());OverlayService.pointer(this,sx,sy,ex,ey)
   val gesture=GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(path,0,ms)).build()

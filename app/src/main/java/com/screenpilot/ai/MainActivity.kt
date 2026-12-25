@@ -50,6 +50,8 @@ class MainActivity:Activity(){
   root.addView(CheckBox(this).apply{text="Prefer offline speech recognition (provider may still use network)";isChecked=AppPrefs.offline(this@MainActivity);setOnCheckedChangeListener{_,v->AppPrefs.setOffline(this@MainActivity,v)}})
   root.addView(TextView(this).apply{text="Gesture sensitivity";textSize=14f})
   root.addView(SeekBar(this).apply{max=9;progress=AppPrefs.sensitivity(this@MainActivity)-1;setOnSeekBarChangeListener(object:SeekBar.OnSeekBarChangeListener{override fun onProgressChanged(s:SeekBar?,v:Int,u:Boolean){if(u)AppPrefs.setSensitivity(this@MainActivity,v+1)};override fun onStartTrackingTouch(s:SeekBar?){};override fun onStopTrackingTouch(s:SeekBar?){}})})
+  root.addView(TextView(this).apply{text="Swipe duration";textSize=14f})
+  root.addView(SeekBar(this).apply{max=850;progress=AppPrefs.swipeDuration(this@MainActivity)-250;setOnSeekBarChangeListener(object:SeekBar.OnSeekBarChangeListener{override fun onProgressChanged(s:SeekBar?,v:Int,u:Boolean){if(u)AppPrefs.setSwipeDuration(this@MainActivity,v+250)};override fun onStartTrackingTouch(s:SeekBar?){};override fun onStopTrackingTouch(s:SeekBar?){}})})
   root.addView(TextView(this).apply{text="Preview width";textSize=14f})
   root.addView(SeekBar(this).apply{max=340;progress=AppPrefs.previewWidth(this@MainActivity)-180;setOnSeekBarChangeListener(object:SeekBar.OnSeekBarChangeListener{override fun onProgressChanged(s:SeekBar?,v:Int,u:Boolean){if(u)AppPrefs.setPreviewWidth(this@MainActivity,v+180)};override fun onStartTrackingTouch(s:SeekBar?){};override fun onStopTrackingTouch(s:SeekBar?){}})})
   section("Supported spoken commands")
@@ -60,7 +62,7 @@ class MainActivity:Activity(){
   history=TextView(this).apply{textSize=12f};root.addView(history)
   btn("Clear history"){ActionLog.clear(this);refresh()}
   section("Privacy and limitations")
-  root.addView(TextView(this).apply{text="ScreenPilot does not connect to Gemini or upload screen images itself. Screen capture is processed in memory for the preview. Speech is handled by the Android speech provider selected in settings. Accessibility access can read visible UI text and controls in apps you use; enable it only while you want ScreenPilot active. Protected content may be hidden. Screen changes are signals, not proof that the intended action succeeded."})
+  root.addView(TextView(this).apply{text="ScreenPilot does not connect to Gemini or upload screen images itself. Screen capture is processed in memory for the preview and local on-device OCR; OCR is not a visual reasoning model. Speech is handled by the Android speech provider selected in settings. Accessibility access can read visible UI text and controls in apps you use; enable it only while you want ScreenPilot active. Protected content may be hidden. Screen changes are signals, not proof that the intended action succeeded."})
   val scroll=ScrollView(this);scroll.addView(root);setContentView(scroll)
   refresh();refreshTargets();updateChecklist()
  }

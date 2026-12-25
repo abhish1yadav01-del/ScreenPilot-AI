@@ -16,10 +16,24 @@ class VoiceCommandService:Service(),RecognitionListener{
  }
  private fun scheduleRetry(){if(!stopped){h.removeCallbacks(retryTask);h.postDelayed(retryTask,retry);retry=(retry*1.5).toLong().coerceAtMost(6000)}}
  private val retryTask=Runnable{try{sr?.cancel()}catch(_:Exception){};listen()}
- override fun onResults(b:Bundle?){retry=700L;val results=b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty();val heard=results.firstOrNull().orEmpty();ActionLog.add(this,"HEARD",heard.ifBlank{"No speech recognized"});val cmd=results.firstNotNullOfOrNull{CommandParser.parse(it)}
-  if(cmd!=null){ActionLog.add(this,"PARSED",cmd.toString());val now=System.currentTimeMillis();if(heard!=last||now-at>2200){last=heard;at=now;val ok=ScreenPilotAccessibilityService.execute(cmd);if(!ok){ActionLog.add(this,"FAILED","Accessibility unavailable, target missing or dispatch rejected");OverlayService.status(this,"Not executed • check Accessibility / UI ID")}else OverlayService.status(this,"Command sent")}else ActionLog.add(this,"IGNORED","Duplicate speech suppressed")}
-  else if(heard.isNotBlank()){ActionLog.add(this,"REJECTED",heard);OverlayService.status(this,"Unsupported command • ignored")}
-  h.postDelayed({listen()},650)}
+ override fun onResults(b:Bundle?){
+  retry=700L
+  val candidates=b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
+  val parsed=candidates.mapNotNull{phrase->CommandParser.parse(phrase)?.let{phrase to it}}
+  val distinct=parsed.distinctBy{it.second}
+  when{
+   distinct.isEmpty()->{val heard=candidates.firstOrNull().orEmpty();if(heard.isNotBlank())ActionLog.add(this,"IGNORED","Not an explicit supported command: "+heard);OverlayService.status(this,"No explicit command • ignored")}
+   distinct.size>1->{ActionLog.add(this,"AMBIGUOUS","Speech alternatives produced different commands; no action taken");OverlayService.status(this,"Ambiguous speech • say command again")}
+   else->{val (heard,cmd)=distinct.first();val now=System.currentTimeMillis()
+    if(heard.equals(last,true)&&now-at<3000L)ActionLog.add(this,"IGNORED","Duplicate command suppressed")
+    else{last=heard;at=now;ActionLog.add(this,"HEARD",heard);ActionLog.add(this,"PARSED",cmd.toString());val accepted=ScreenPilotAccessibilityService.execute(cmd)
+     if(!accepted){ActionLog.add(this,"REJECTED","Controller unavailable or target not current");OverlayService.status(this,"Not executed • refresh target / check Accessibility")}
+     else OverlayService.status(this,"Command dispatched • verify on screen")
+    }
+   }
+  }
+  h.postDelayed({listen()},700)
+ }
  override fun onError(e:Int){ActionLog.add(this,"VOICE_ERROR","Speech recognizer error $e");OverlayService.status(this,"Recognition paused • retrying");scheduleRetry()}
  override fun onReadyForSpeech(p:Bundle?){retry=700L};override fun onBeginningOfSpeech(){};override fun onRmsChanged(r:Float){};override fun onBufferReceived(b:ByteArray?){};override fun onEndOfSpeech(){};override fun onPartialResults(b:Bundle?){};override fun onEvent(t:Int,b:Bundle?){}
  private fun stop(){h.removeCallbacksAndMessages(null);try{sr?.cancel();sr?.destroy()}catch(_:Exception){};sr=null}

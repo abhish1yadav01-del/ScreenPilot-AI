@@ -1,4 +1,4 @@
 <resources>
- <string name="app_name">ScreenPilot AI</string>
- <string name="accessibility_description">Reads visible interface labels and performs explicit screen-control commands initiated by the user.</string>
+    <string name="app_name">ScreenPilot AI</string>
+    <string name="accessibility_description">Performs only explicit, parsed screen gestures requested through ScreenPilot AI.</string>
 </resources>

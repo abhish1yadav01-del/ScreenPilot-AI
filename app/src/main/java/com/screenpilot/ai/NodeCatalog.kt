@@ -5,7 +5,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 object NodeCatalog {
  data class Target(val id:String,val label:String,val bounds:Rect,val nodePath:String)
  fun scan(service:AccessibilityService):List<Target>{
-  val root=service.rootInActiveWindow?:return emptyList();val found=mutableListOf<Pair<AccessibilityNodeInfo,Rect>>()
+  val root=service.rootInActiveWindow?:return emptyList();val rootBounds=Rect();root.getBoundsInScreen(rootBounds);service.getSharedPreferences("sp_ui",0).edit().putString("content_bounds","${rootBounds.left},${rootBounds.top},${rootBounds.right},${rootBounds.bottom}").apply();val found=mutableListOf<Pair<AccessibilityNodeInfo,Rect>>()
   fun walk(n:AccessibilityNodeInfo,d:Int){if(d>18||found.size>=80)return
    if(n.isVisibleToUser){val r=Rect();n.getBoundsInScreen(r);val label=n.text?.toString().orEmpty().ifBlank{n.contentDescription?.toString().orEmpty()};if(r.width()>18&&r.height()>18&&(n.isClickable||n.isFocusable||label.isNotBlank()))found.add(AccessibilityNodeInfo.obtain(n) to r)}
    for(i in 0 until n.childCount){val child=n.getChild(i)?:continue;try{walk(child,d+1)}finally{child.recycle()}}

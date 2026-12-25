@@ -23,7 +23,7 @@ class MainActivity:Activity(){
  btn("Show ID grid and detected UI labels"){if(Settings.canDrawOverlays(this))startService(Intent(this,OverlayService::class.java))else status.text="Allow overlay permission first."}
  btn("Refresh visible UI targets"){targets.text=ScreenPilotAccessibilityService.executeRefresh(this);status.text="Visible UI target list refreshed."}
  btn("Start live screen preview"){if(!Settings.canDrawOverlays(this))status.text="Allow overlay permission first." else{val m=getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager;startActivityForResult(m.createScreenCaptureIntent(),4102)}}
- btn("Stop screen preview"){stopService(Intent(this,ScreenPreviewService::class.java))}
+ btn("Pause screen preview"){startService(Intent(this,ScreenPreviewService::class.java).setAction("PAUSE"))}\n btn("Resume screen preview"){startService(Intent(this,ScreenPreviewService::class.java).setAction("RESUME"))}\n btn("Stop screen preview"){stopService(Intent(this,ScreenPreviewService::class.java))}\n btn("Hide ID grid"){stopService(Intent(this,OverlayService::class.java))}
  btn("Start voice listener"){if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=0)status.text="Grant microphone permission first." else{val i=Intent(this,VoiceCommandService::class.java);if(Build.VERSION.SDK_INT>=26)startForegroundService(i)else startService(i);status.text="Voice listener starting."}}
  btn("Stop voice listener"){startService(Intent(this,VoiceCommandService::class.java).setAction("STOP"))}
  btn("EMERGENCY STOP all services"){stopService(Intent(this,VoiceCommandService::class.java));stopService(Intent(this,ScreenPreviewService::class.java));stopService(Intent(this,OverlayService::class.java));status.text="All ScreenPilot services stopped."}

@@ -13,7 +13,7 @@ import android.widget.ImageView
 class ScreenPreviewService:Service(){
  private var projection:MediaProjection?=null;private var reader:ImageReader?=null;private var display:VirtualDisplay?=null;private var wm:WindowManager?=null;private var preview:ImageView?=null;private var thread:HandlerThread?=null;private var worker:Handler?=null;private var last=0L;private var params:WindowManager.LayoutParams?=null;private var oldBitmap:Bitmap?=null
  override fun onBind(i:Intent?):IBinder?=null
- override fun onStartCommand(i:Intent?,f:Int,id:Int):Int{if(projection!=null)return START_NOT_STICKY;if(!Settings.canDrawOverlays(this)){stopSelf();return START_NOT_STICKY};val code=i?.getIntExtra(CODE,0)?:0
+ override fun onStartCommand(i:Intent?,f:Int,id:Int):Int{if(i?.action=="PAUSE"){display?.setSurface(null);OverlayService.status(this,"Preview paused");return START_STICKY};if(i?.action=="RESUME"){display?.setSurface(reader?.surface);OverlayService.status(this,"Preview resumed");return START_STICKY};if(projection!=null)return START_NOT_STICKY;if(!Settings.canDrawOverlays(this)){stopSelf();return START_NOT_STICKY};val code=i?.getIntExtra(CODE,0)?:0
  @Suppress("DEPRECATION") val data=if(Build.VERSION.SDK_INT>=33)i?.getParcelableExtra(DATA,Intent::class.java)else i?.getParcelableExtra(DATA) as? Intent
  if(code==0||data==null){stopSelf();return START_NOT_STICKY}
  val nm=getSystemService(NOTIFICATION_SERVICE) as NotificationManager;if(Build.VERSION.SDK_INT>=26)nm.createNotificationChannel(NotificationChannel("sp_capture","ScreenPilot capture",NotificationManager.IMPORTANCE_LOW))

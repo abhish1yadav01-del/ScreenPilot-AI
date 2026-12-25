@@ -36,8 +36,8 @@ class ScreenPilotAccessibilityService:AccessibilityService(){
   val dm=DisplayMetrics()
   @Suppress("DEPRECATION")
   (getSystemService(WINDOW_SERVICE) as android.view.WindowManager).defaultDisplay.getRealMetrics(dm)
-  val w=dm.widthPixels.toFloat();val h=dm.heightPixels.toFloat();val n=AppPrefs.grid(this)
-  fun p(id:String):Pair<Float,Float>?{if(!Regex("^[A-L](0[1-9]|1[0-2])$").matches(id))return null;val row=id[0]-'A';val col=id.substring(1).toInt()-1;if(row !in 0 until n||col !in 0 until n)return null;return Pair((col+.5f)*w/n,(row+.5f)*h/n)}
+  val w=dm.widthPixels.toFloat();val h=dm.heightPixels.toFloat();val n=AppPrefs.grid(this);val content=getSharedPreferences("sp_ui",0).getString("content_bounds","").orEmpty().split(",").mapNotNull{it.toFloatOrNull()};val l=content.getOrNull(0)?:0f;val t=content.getOrNull(1)?:0f;val r=content.getOrNull(2)?:w;val b=content.getOrNull(3)?:h
+  fun p(id:String):Pair<Float,Float>?{if(!Regex("^[A-L](0[1-9]|1[0-2])$").matches(id))return null;val row=id[0]-'A';val col=id.substring(1).toInt()-1;if(row !in 0 until n||col !in 0 until n)return null;return Pair(l+(col+.5f)*(r-l)/n,t+(row+.5f)*(b-t)/n)}
   val path=Path();var sx=w/2;var sy=h/2;var ex=sx;var ey=sy;val ms:Long
   when(cmd){is Cmd.Tap->{val a=p(cmd.id)?:return false;sx=a.first;sy=a.second;ex=sx;ey=sy;path.moveTo(sx,sy);ms=if(cmd.hold)850 else 80}
    is Cmd.Drag->{val a=p(cmd.a)?:return false;val b=p(cmd.b)?:return false;sx=a.first;sy=a.second;ex=b.first;ey=b.second;path.moveTo(sx,sy);path.lineTo(ex,ey);ms=650}

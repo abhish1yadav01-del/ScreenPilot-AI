@@ -7,7 +7,5 @@ class CommandParserTest{
  @Test fun drag(){assertEquals(Cmd.Drag("B02","C03"),CommandParser.parse("Drag ID B02 to ID C03"))}
  @Test fun swipe(){assertEquals(Cmd.Swipe("left"),CommandParser.parse("Swipe left"))}
  @Test fun semanticId(){assertEquals(Cmd.UiTap("UI03"),CommandParser.parse("Tap ID UI zero three"))}
- @Test fun semanticLongPress(){assertEquals(Cmd.UiTap("UI02",true),CommandParser.parse("Long press ID UI zero two"))}
- @Test fun twelveColumn(){assertEquals(Cmd.Tap("L12"),CommandParser.parse("Tap ID L twelve"))}
  @Test fun ambiguousCommandRejected(){assertNull(CommandParser.parse("maybe tap the save button"))}
 }

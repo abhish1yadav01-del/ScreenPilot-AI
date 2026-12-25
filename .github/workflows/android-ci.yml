@@ -21,7 +21,9 @@ jobs:
      run: gradle testDebugUnitTest
    - name: Android lint
      run: gradle lintDebug
-   - name: Print lint report for diagnostics\n     if: always()\n     run: if [ -f app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt ]; then cat app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt; fi\n   - name: Build debug APK
+   - name: Print lint report for diagnostics
+     if: always()
+     run: if [ -f app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt ]; then cat app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt; fi
      run: gradle assembleDebug
    - name: Build release APK (signed only when owner-provided signing secrets exist)
      run: gradle assembleRelease

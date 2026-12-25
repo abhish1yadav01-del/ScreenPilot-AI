@@ -5,8 +5,9 @@ on:
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,34 +18,39 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Unit tests
-        run: gradle testDebugUnitTest
-      - name: Android lint
-        run: |
-          gradle lintDebug || {
-            cat app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt || true
-            exit 1
-          }
-      - name: Build debug APK
-        run: gradle assembleDebug
-      - name: Build release APK (signed only when owner-provided signing secrets exist)
-        run: gradle assembleRelease
+      - name: Unit tests for both editions
+        run: gradle testLiteDebugUnitTest testFullDebugUnitTest
+      - name: Android lint for both editions
+        run: gradle lintLiteDebug lintFullDebug
+      - name: Build debug APKs
+        run: gradle assembleLiteDebug assembleFullDebug
+      - name: Build release APKs
+        run: gradle assembleLiteRelease assembleFullRelease
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-      - name: Upload release APK
+      - name: Upload ScreenPilot Lite debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: ScreenPilot-AI-release
-          path: app/build/outputs/apk/release/*.apk
-          if-no-files-found: warn
-          retention-days: 14
-      - name: Upload debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: ScreenPilot-AI-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: ScreenPilot-Lite-debug
+          path: app/build/outputs/apk/lite/debug/*.apk
           if-no-files-found: error
+          retention-days: 14
+      - name: Upload ScreenPilot Full debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ScreenPilot-Full-debug
+          path: app/build/outputs/apk/full/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload release APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: ScreenPilot-release-apks
+          path: |
+            app/build/outputs/apk/lite/release/*.apk
+            app/build/outputs/apk/full/release/*.apk
+          if-no-files-found: warn
           retention-days: 14

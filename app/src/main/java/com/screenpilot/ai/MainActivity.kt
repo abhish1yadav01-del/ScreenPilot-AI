@@ -21,26 +21,25 @@ class MainActivity:Activity(){
   super.onCreate(savedInstanceState)
   val root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER_HORIZONTAL;setPadding(20,24,20,24)}
   root.addView(TextView(this).apply{text="ScreenPilot AI";textSize=28f})
-  status=TextView(this).apply{text="Welcome. Complete the permission checklist, then enable the grid and voice listener.";setPadding(0,14,0,14)}
+  status=TextView(this).apply{text=if(BuildConfig.FULL_AUTOMATION)"Welcome. Complete the permission checklist, then enable the grid and voice listener." else "ScreenPilot Lite: local screen preview and OCR only. Gesture automation and microphone control are not included.";setPadding(0,14,0,14)}
   root.addView(status)
   checklist=TextView(this).apply{textSize=13f}
   root.addView(checklist)
   fun btn(t:String,f:()->Unit){root.addView(Button(this).apply{text=t;setOnClickListener{f()}})}
   fun section(t:String){root.addView(TextView(this).apply{text=t;textSize=18f;setPadding(0,18,0,8)})}
   section("Permissions and controls")
-  btn("Grant microphone permission"){requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO),1)}
+  if(BuildConfig.FULL_AUTOMATION)btn("Grant microphone permission"){requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO),1)}
   btn("Allow floating overlay"){startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:$packageName")))}
-  btn("Enable Accessibility service"){showAccessibilityDisclosure()}
+  if(BuildConfig.FULL_AUTOMATION)btn("Enable Accessibility service"){showAccessibilityDisclosure()}
   if(Build.VERSION.SDK_INT>=33)btn("Allow notifications"){requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),2)}
   btn("Show ID grid and detected UI labels"){if(Settings.canDrawOverlays(this))startService(Intent(this,OverlayService::class.java))else status.text="Allow overlay permission first."}
-  btn("Refresh visible UI targets"){targets.text=ScreenPilotAccessibilityService.executeRefresh(this);status.text="Visible UI target list refreshed."}
+  if(BuildConfig.FULL_AUTOMATION)btn("Refresh visible UI targets"){targets.text=ScreenPilotAccessibilityService.executeRefresh(this);status.text="Visible UI target list refreshed."}
   btn("Start live screen preview"){if(!Settings.canDrawOverlays(this))status.text="Allow overlay permission first." else{val m=getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager;startActivityForResult(m.createScreenCaptureIntent(),4102)}}
   btn("Pause screen preview"){startService(Intent(this,ScreenPreviewService::class.java).setAction("PAUSE"))}
   btn("Resume screen preview"){startService(Intent(this,ScreenPreviewService::class.java).setAction("RESUME"))}
   btn("Stop screen preview"){stopService(Intent(this,ScreenPreviewService::class.java))}
   btn("Hide ID grid"){stopService(Intent(this,OverlayService::class.java))}
-  btn("Start voice listener"){showVoiceDisclosure()}
-  btn("Stop voice listener"){startService(Intent(this,VoiceCommandService::class.java).setAction("STOP"))}
+  if(BuildConfig.FULL_AUTOMATION){btn("Start voice listener"){showVoiceDisclosure()};btn("Stop voice listener"){startService(Intent(this,VoiceCommandService::class.java).setAction("STOP"))}}
   btn("EMERGENCY STOP all services"){stopService(Intent(this,VoiceCommandService::class.java));stopService(Intent(this,ScreenPreviewService::class.java));stopService(Intent(this,OverlayService::class.java));status.text="All ScreenPilot services stopped."}
   section("Settings")
   root.addView(TextView(this).apply{text="Grid size (4–12)";textSize=14f})
@@ -92,10 +91,10 @@ class MainActivity:Activity(){
  private fun updateChecklist(){
   val enabled=Settings.Secure.getString(contentResolver,Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
   val component=ComponentName(this,ScreenPilotAccessibilityService::class.java).flattenToString()
-  val accessibility=enabled.split(":").any{it.equals(component,true)}
-  val mic=if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)"Granted" else "Needed"
+  val accessibility=BuildConfig.FULL_AUTOMATION && enabled.split(":").any{it.equals(component,true)}
+  val mic=if(!BuildConfig.FULL_AUTOMATION)"Not included in Lite" else if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)"Granted" else "Needed"
   val overlay=if(Settings.canDrawOverlays(this))"Granted" else "Needed"
-  val a11y=if(accessibility)"Enabled" else "Needed"
+  val a11y=if(!BuildConfig.FULL_AUTOMATION)"Not included in Lite" else if(accessibility)"Enabled" else "Needed"
   checklist.text="Permission checklist\nMicrophone: $mic\nOverlay: $overlay\nAccessibility: $a11y\nScreen capture: approve when starting preview."
  }
  private fun refresh(){history.text=ActionLog.read(this).take(30).joinToString("\n"){val a=it.split("|",limit=3);if(a.size==3)"[${a[0]}] ${a[1]} — ${a[2]}" else it}.ifBlank{"No actions yet."}}

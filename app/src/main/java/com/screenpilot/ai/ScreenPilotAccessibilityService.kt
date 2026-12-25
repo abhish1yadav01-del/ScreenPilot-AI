@@ -26,10 +26,27 @@ class ScreenPilotAccessibilityService:AccessibilityService(){
    for(i in 0 until n.childCount){val child=n.getChild(i)?:continue;try{val out=walk(child,d+1);if(out!=null)return out}finally{child.recycle()}};return null}
   val out=walk(root,0);root.recycle();return out
  }
- private fun tapUi(query:String,hold:Boolean=false):Boolean{val q=query.trim().lowercase();val all=NodeCatalog.targets(this);val matches=if(q.matches(Regex("ui[0-9]{2}")))all.filter{it.id.lowercase()==q}else all.filter{it.label.lowercase().contains(q)}
-  if(matches.size!=1){ActionLog.add(this,"FAILED",if(matches.isEmpty())"No visible UI element matched: $query" else "Ambiguous UI target: $query (${matches.size} matches)");return false}
-  val target=matches.first();val before=treeHash();val node=findNode(target)?:return false;val clicked=try{node.performAction(if(hold)AccessibilityNodeInfo.ACTION_LONG_CLICK else AccessibilityNodeInfo.ACTION_CLICK)}finally{node.recycle()}
-  if(clicked){ActionLog.add(this,"DISPATCHED",if(hold)"Accessibility long-click ${target.id}: ${target.label}" else "Accessibility click ${target.id}: ${target.label}");OverlayService.pointer(this,target.bounds.centerX().toFloat(),target.bounds.centerY().toFloat(),-1f,-1f);handler.postDelayed({val changed=treeHash()!=before;ActionLog.add(this,if(changed)"SCREEN_CHANGED" else "NO_VISIBLE_CHANGE","Accessibility tree change signal; intended outcome is not guaranteed");NodeCatalog.scan(this)},850)}
+ private fun tapUi(query:String,hold:Boolean=false):Boolean{
+  val q=query.trim().lowercase()
+  val all=NodeCatalog.allTargets(this)
+  val matches=if(q.matches(Regex("(ui|txt)[0-9]{2}")))all.filter{it.id.lowercase()==q}else all.filter{it.label.equals(q,true)||it.label.contains(q,true)}
+  if(matches.size!=1){ActionLog.add(this,"REJECTED",if(matches.isEmpty())"No current target matched: "+query else "Ambiguous target: "+query);return false}
+  val target=matches.first()
+  if(target.nodePath=="OCR"){
+   val x=target.bounds.exactCenterX();val y=target.bounds.exactCenterY()
+   if(x<0||y<0||x>resources.displayMetrics.widthPixels||y>resources.displayMetrics.heightPixels)return false
+   val path=Path().apply{moveTo(x,y)}
+   OverlayService.pointer(this,x,y,-1f,-1f)
+   ActionLog.add(this,"DISPATCHED","OCR coordinate tap "+target.id+": "+target.label)
+   return dispatchGesture(GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(path,0,if(hold)850L else 90L)).build(),object:GestureResultCallback(){
+    override fun onCompleted(g:GestureDescription?){ActionLog.add(this@ScreenPilotAccessibilityService,"COMPLETED","Android accepted OCR tap; verify result")}
+    override fun onCancelled(g:GestureDescription?){ActionLog.add(this@ScreenPilotAccessibilityService,"CANCELLED","OCR tap cancelled")}
+   },null)
+  }
+  val before=treeHash();val node=findNode(target)
+  if(node==null){ActionLog.add(this,"STALE_TARGET","UI target disappeared; refresh and retry");NodeCatalog.scan(this);return false}
+  val clicked=try{node.performAction(if(hold)AccessibilityNodeInfo.ACTION_LONG_CLICK else AccessibilityNodeInfo.ACTION_CLICK)}finally{node.recycle()}
+  if(clicked){ActionLog.add(this,"DISPATCHED","Accessibility action "+target.id+": "+target.label);OverlayService.pointer(this,target.bounds.centerX().toFloat(),target.bounds.centerY().toFloat(),-1f,-1f);handler.postDelayed({val changed=treeHash()!=before;ActionLog.add(this,if(changed)"SCREEN_CHANGED" else "NO_VISIBLE_CHANGE",if(changed)"UI tree changed; verify intended outcome" else "No UI tree change detected");NodeCatalog.scan(this)},900)}
   return clicked
  }
  fun run(cmd:Cmd):Boolean{

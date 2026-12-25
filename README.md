@@ -6,7 +6,7 @@ Native Android voice-to-gesture assistant. It listens for explicit spoken comman
 - Kotlin Android app, min SDK 26 / target SDK 35.
 - Android SpeechRecognizer with configurable language and on-device preference.
 - Configurable 4×4 to 12×12 coordinate grid for fallback gestures.
-- Accessibility-based visible UI discovery: visible clickable/focusable/text nodes receive temporary UI01, UI02… labels.
+- Accessibility-based visible UI discovery: visible clickable/focusable/text nodes receive temporary UI01, UI02… labels.\n- Optional on-device ML Kit OCR while the user-approved preview is running; visible text receives short-lived TXT01, TXT02… IDs and can be tapped by label or ID.
 - Semantic commands: tap ID UI01, long press ID UI02, tap button Save, click element Search.
 - UI labels and bounding boxes displayed over the screen when accessible.
 - User-approved MediaProjection preview, movable by dragging, with configurable width.
@@ -17,7 +17,7 @@ Native Android voice-to-gesture assistant. It listens for explicit spoken comman
 ## Limits and permissions
 Microphone permission is used for voice recognition. Overlay permission displays the grid, labels, pointer and preview. Accessibility permission reads visible UI labels/bounds and dispatches explicit gestures. Screen capture requires Android's own approval each session. Speech providers may process audio according to their own policies; offline availability depends on installed language models.
 
-Accessibility metadata is not exposed by every app or control. Games, canvas-based interfaces, protected windows and custom views may have no usable labels. This is not a universal visual AI model. A click accepted by Android or an accessibility-tree change is not proof that the intended task succeeded. Coordinate accuracy can still be affected by cutouts, system bars, keyboard, split-screen, display scaling and OEM behavior. Gemini playback may conflict with microphone recognition. No physical-device validation has been performed.
+Accessibility metadata is not exposed by every app or control. Games, canvas-based interfaces, protected windows and custom views may have no usable labels. OCR is local on-device text recognition, not semantic visual understanding; it can misread small, animated, rotated, stylized or low-contrast text. OCR coordinate taps require the screen preview and accessibility service to be active. This is not a universal visual AI model. A click accepted by Android or an accessibility-tree change is not proof that the intended task succeeded. Coordinate accuracy can still be affected by cutouts, system bars, keyboard, split-screen, display scaling and OEM behavior. Gemini playback may conflict with microphone recognition. No physical-device validation has been performed.
 
 ## Build and release
 GitHub Actions runs unit tests, Android lint and assembleDebug, then uploads the ScreenPilot-AI-debug artifact. This is a debug APK, not a production-signed Play Store release. A production release requires an owner-controlled signing key; no signing secret is stored in this repository.

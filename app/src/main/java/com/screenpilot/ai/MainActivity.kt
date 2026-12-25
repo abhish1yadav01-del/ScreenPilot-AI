@@ -53,7 +53,7 @@ class MainActivity:Activity(){
   root.addView(TextView(this).apply{text="Preview width";textSize=14f})
   root.addView(SeekBar(this).apply{max=340;progress=AppPrefs.previewWidth(this@MainActivity)-180;setOnSeekBarChangeListener(object:SeekBar.OnSeekBarChangeListener{override fun onProgressChanged(s:SeekBar?,v:Int,u:Boolean){if(u)AppPrefs.setPreviewWidth(this@MainActivity,v+180)};override fun onStartTrackingTouch(s:SeekBar?){};override fun onStopTrackingTouch(s:SeekBar?){}})})
   section("Supported spoken commands")
-  root.addView(TextView(this).apply{text="Tap ID A01 • Long press ID B02 • Drag ID B02 to ID C03 • Swipe up/down/left/right • Tap ID UI01 • Tap button Save\nHindi: टैप आईडी ए शून्य एक • स्वाइप ऊपर";setPadding(0,8,0,12)})
+  root.addView(TextView(this).apply{text="Tap ID A01 • Long press ID B02 • Drag ID B02 to ID C03 • Swipe up/down/left/right • Tap ID UI01 • Tap ID TXT01 • Tap button Save\nHindi: टैप आईडी ए शून्य एक • स्वाइप ऊपर";setPadding(0,8,0,12)})
   section("Detected interface elements")
   targets=TextView(this).apply{textSize=12f};root.addView(targets)
   section("Recent action history")
@@ -77,5 +77,5 @@ class MainActivity:Activity(){
   checklist.text="Permission checklist\nMicrophone: $mic\nOverlay: $overlay\nAccessibility: $a11y\nScreen capture: approve when starting preview."
  }
  private fun refresh(){history.text=ActionLog.read(this).take(30).joinToString("\n"){val a=it.split("|",limit=3);if(a.size==3)"[${a[0]}] ${a[1]} — ${a[2]}" else it}.ifBlank{"No actions yet."}}
- private fun refreshTargets(){targets.text=NodeCatalog.targets(this).joinToString("\n"){"${it.id} • ${it.label}"}.ifBlank{"No UI elements detected yet. Open another app and refresh."}}
+ private fun refreshTargets(){targets.text=NodeCatalog.allTargets(this).joinToString("\n"){"${it.id} • ${it.label}"}.ifBlank{"No UI elements detected yet. Open another app and refresh."}}
 }

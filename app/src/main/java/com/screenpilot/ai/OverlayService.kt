@@ -37,7 +37,7 @@ class OverlayService:Service(){
   fun show(a:Float,b:Float,c:Float,d:Float){h.removeCallbacks(clear);x1=a;y1=b;x2=c;y2=d;radius=16f;ValueAnimator.ofFloat(16f,48f).apply{duration=420;addUpdateListener{radius=it.animatedValue as Float;invalidate()};start()};h.postDelayed(clear,1250);invalidate()}
   override fun onDraw(c:Canvas){super.onDraw(c);val n=AppPrefs.grid(context);val raw=context.getSharedPreferences("sp_ui",0).getString("content_bounds","").orEmpty().split(",").mapNotNull{it.toFloatOrNull()};val left=raw.getOrNull(0)?:0f;val top=raw.getOrNull(1)?:0f;val right=raw.getOrNull(2)?:width.toFloat();val bottom=raw.getOrNull(3)?:height.toFloat();val cw=(right-left)/n;val ch=(bottom-top)/n
    for(r in 0 until n)for(col in 0 until n){val x=left+col*cw;val y=top+r*ch;c.drawRect(x,y,x+cw,y+ch,p);c.drawText("${'A'+r}${(col+1).toString().padStart(2,'0')}",x+cw/2,y+ch/2,t)}
-   NodeCatalog.targets(context).forEach{target->val b=target.bounds;c.drawRect(b,box);c.drawText(target.id+" "+target.label.take(18),b.left.toFloat()+4,(b.top-5).coerceAtLeast(24).toFloat(),label)}
+   NodeCatalog.allTargets(context).forEach{target->val b=target.bounds;c.drawRect(b,box);c.drawText(target.id+" "+target.label.take(18),b.left.toFloat()+4,(b.top-5).coerceAtLeast(24).toFloat(),label)}
    if(x1>=0&&y1>=0){if(x2>=0&&y2>=0&&(x1!=x2||y1!=y2)){c.drawLine(x1,y1,x2,y2,pathPaint);c.drawCircle(x2,y2,14f,ring)};c.drawCircle(x1,y1,radius,ring)}
   }
  }

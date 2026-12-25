@@ -9,5 +9,7 @@ class CommandParserTest{
  @Test fun semanticId(){assertEquals(Cmd.UiTap("UI03"),CommandParser.parse("Tap ID UI zero three"))}
  @Test fun semanticLongPress(){assertEquals(Cmd.UiTap("UI02",true),CommandParser.parse("Long press ID UI zero two"))}
  @Test fun twelveColumn(){assertEquals(Cmd.Tap("L12"),CommandParser.parse("Tap ID L twelve"))}
+ @Test fun hindiTap(){assertEquals(Cmd.Tap("A01"),CommandParser.parse("टैप आईडी ए शून्य एक"))}
+ @Test fun hindiSwipe(){assertEquals(Cmd.Swipe("up"),CommandParser.parse("स्वाइप ऊपर"))}
  @Test fun ambiguousCommandRejected(){assertNull(CommandParser.parse("maybe tap the save button"))}
 }

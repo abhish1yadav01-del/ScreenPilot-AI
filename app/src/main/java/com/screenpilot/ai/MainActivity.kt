@@ -10,9 +10,9 @@ import android.provider.Settings
 import android.view.Gravity
 import android.widget.*
 class MainActivity:Activity(){
- private lateinit var status:TextView;private lateinit var history:TextView;private lateinit var targets:TextView
+ private lateinit var status:TextView;private lateinit var history:TextView;private lateinit var targets:TextView;private lateinit var checklist:TextView
  override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);val root=LinearLayout(this).apply{orientation=1;gravity=Gravity.CENTER_HORIZONTAL;setPadding(20,24,20,24)}
- root.addView(TextView(this).apply{text="ScreenPilot AI";textSize=28f});status=TextView(this).apply{text="Set permissions, enable Accessibility, then start preview and voice control.";setPadding(0,14,0,14)};root.addView(status)
+ root.addView(TextView(this).apply{text="ScreenPilot AI";textSize=28f});status=TextView(this).apply{text="Welcome. Complete the permission checklist, then enable the grid and voice listener.";setPadding(0,14,0,14)};root.addView(status);checklist=TextView(this).apply{textSize=13f};root.addView(checklist)
  fun btn(t:String,f:()->Unit){root.addView(Button(this).apply{text=t;setOnClickListener{f()}})}
  fun section(t:String){root.addView(TextView(this).apply{text=t;textSize=18f;setPadding(0,18,0,8)})}
  section("Permissions and controls")
@@ -47,7 +47,7 @@ class MainActivity:Activity(){
  root.addView(TextView(this).apply{text="ScreenPilot does not connect to Gemini or upload screen images itself. Screen capture is processed in memory for the preview. Speech is handled by the Android speech provider selected in settings. Accessibility access can read visible UI text and controls in apps you use; enable it only while you want ScreenPilot active. Protected content may be hidden. Screen changes are signals, not proof that the intended action succeeded."})
  val scroll=ScrollView(this);scroll.addView(root);setContentView(scroll);refresh();refreshTargets()}
  @Deprecated("Android compatibility") override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?){super.onActivityResult(requestCode,resultCode,data);if(requestCode==4102){if(resultCode==RESULT_OK&&data!=null){val i=Intent(this,ScreenPreviewService::class.java).putExtra(ScreenPreviewService.CODE,resultCode).putExtra(ScreenPreviewService.DATA,data);if(Build.VERSION.SDK_INT>=26)startForegroundService(i)else startService(i);status.text="Screen capture approved; preview starting."}else status.text="Screen capture not approved."}}
- override fun onResume(){super.onResume();if(::history.isInitialized){refresh();refreshTargets()}}
- private fun refresh(){history.text=ActionLog.read(this).take(30).joinToString("\n"){val a=it.split("|",limit=3);if(a.size==3)"[${a[0]}] ${a[1]} — ${a[2]}" else it}.ifBlank{"No actions yet."}}
+ override fun onResume(){super.onResume();if(::history.isInitialized){refresh();refreshTargets();updateChecklist()}}
+ private fun updateChecklist(){val enabled=android.provider.Settings.Secure.getString(contentResolver,android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty();val service=android.content.ComponentName(this,ScreenPilotAccessibilityService::class.java).flattenToString();val a=enabled.split(":").any{it.equals(service,true)};checklist.text="Permission checklist\\nMicrophone: "+if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==0)"Granted" else "Needed"+"\\nOverlay: "+if(Settings.canDrawOverlays(this))"Granted" else "Needed"+"\\nAccessibility: "+if(a)"Enabled" else "Needed"+"\\nScreen capture: approve when starting preview."}\n private fun refresh(){history.text=ActionLog.read(this).take(30).joinToString("\n"){val a=it.split("|",limit=3);if(a.size==3)"[${a[0]}] ${a[1]} — ${a[2]}" else it}.ifBlank{"No actions yet."}}
  private fun refreshTargets(){targets.text=NodeCatalog.targets(this).joinToString("\n"){"${it.id} • ${it.label}"}.ifBlank{"No UI elements detected yet. Open another app and refresh."}}
 }

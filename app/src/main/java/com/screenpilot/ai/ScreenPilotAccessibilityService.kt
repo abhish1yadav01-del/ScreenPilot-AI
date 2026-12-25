@@ -7,7 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.util.DisplayMetrics
 import android.view.accessibility.AccessibilityEvent
-import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityNodeInfo\nimport java.util.concurrent.atomic.AtomicBoolean
 class ScreenPilotAccessibilityService:AccessibilityService(){
  private val handler=Handler(Looper.getMainLooper());private var lastTreeHash=0
  override fun onAccessibilityEvent(event:AccessibilityEvent?){if(event==null)return;if(event.eventType==AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED||event.eventType==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED||event.eventType==AccessibilityEvent.TYPE_VIEW_SCROLLED){handler.removeCallbacks(scanRunnable);handler.postDelayed(scanRunnable,220)}}

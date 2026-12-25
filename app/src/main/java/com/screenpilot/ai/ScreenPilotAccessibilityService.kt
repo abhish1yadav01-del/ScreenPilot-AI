@@ -7,7 +7,8 @@ import android.os.Handler
 import android.os.Looper
 import android.util.DisplayMetrics
 import android.view.accessibility.AccessibilityEvent
-import android.view.accessibility.AccessibilityNodeInfo\nimport java.util.concurrent.atomic.AtomicBoolean\nimport java.util.concurrent.atomic.AtomicBoolean
+import android.view.accessibility.AccessibilityNodeInfo
+import java.util.concurrent.atomic.AtomicBoolean
 class ScreenPilotAccessibilityService:AccessibilityService(){
  private val handler=Handler(Looper.getMainLooper());private var lastTreeHash=0
  override fun onAccessibilityEvent(event:AccessibilityEvent?){if(event==null)return;if(event.eventType==AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED||event.eventType==AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED||event.eventType==AccessibilityEvent.TYPE_VIEW_SCROLLED){handler.removeCallbacks(scanRunnable);handler.postDelayed(scanRunnable,220)}}
@@ -48,7 +49,7 @@ class ScreenPilotAccessibilityService:AccessibilityService(){
   val finished=AtomicBoolean(false);val accepted=dispatchGesture(gesture,object:GestureResultCallback(){
    override fun onCompleted(g:GestureDescription?){if(!finished.compareAndSet(false,true))return;ActionLog.add(this@ScreenPilotAccessibilityService,"COMPLETED","OS accepted gesture; app outcome pending");OverlayService.status(this@ScreenPilotAccessibilityService,"Gesture sent • checking screen");handler.postDelayed({val after=treeHash();ActionLog.add(this@ScreenPilotAccessibilityService,if(after!=before)"SCREEN_CHANGED" else "NO_VISIBLE_CHANGE",if(after!=before)"Accessibility tree changed; intended result not guaranteed" else "No accessibility-tree change detected");NodeCatalog.scan(this@ScreenPilotAccessibilityService)},900)}
    override fun onCancelled(g:GestureDescription?){if(!finished.compareAndSet(false,true))return;ActionLog.add(this@ScreenPilotAccessibilityService,"CANCELLED","Gesture cancelled");OverlayService.status(this@ScreenPilotAccessibilityService,"Gesture cancelled")}
-  },null)
+   },null);handler.postDelayed({if(finished.compareAndSet(false,true)){ActionLog.add(this,"TIMEOUT","No accessibility callback within 3.5 seconds");OverlayService.status(this,"Gesture callback timed out")}},3500);return accepted
  }
  companion object{@Volatile private var instance:ScreenPilotAccessibilityService?=null;fun execute(cmd:Cmd)=instance?.run(cmd)?:false;fun executeRefresh(c:android.content.Context):String{val list=instance?.let{NodeCatalog.scan(it)}?:NodeCatalog.targets(c);return list.joinToString("\n"){"${it.id} • ${it.label}"}.ifBlank{"No exposed accessibility elements. Open another app and refresh."}}}
 }

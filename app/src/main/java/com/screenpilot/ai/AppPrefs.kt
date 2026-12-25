@@ -12,4 +12,6 @@ object AppPrefs {
  fun setSensitivity(c:Context,v:Int)=p(c).edit().putInt("sensitivity",v.coerceIn(1,10)).apply()
  fun previewWidth(c:Context)=p(c).getInt("preview_width",320).coerceIn(180,520)
  fun setPreviewWidth(c:Context,v:Int)=p(c).edit().putInt("preview_width",v.coerceIn(180,520)).apply()
+ fun swipeDuration(c:Context)=p(c).getInt("swipe_duration",600).coerceIn(250,1100)
+ fun setSwipeDuration(c:Context,v:Int)=p(c).edit().putInt("swipe_duration",v.coerceIn(250,1100)).apply()
 }

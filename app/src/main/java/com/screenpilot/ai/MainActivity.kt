@@ -10,24 +10,44 @@ import android.provider.Settings
 import android.view.Gravity
 import android.widget.*
 class MainActivity:Activity(){
- private lateinit var status:TextView;private lateinit var history:TextView
+ private lateinit var status:TextView;private lateinit var history:TextView;private lateinit var targets:TextView
  override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);val root=LinearLayout(this).apply{orientation=1;gravity=Gravity.CENTER_HORIZONTAL;setPadding(20,24,20,24)}
- root.addView(TextView(this).apply{text="ScreenPilot AI";textSize=28f});status=TextView(this).apply{text="Grant permissions, enable Accessibility, then start preview and voice control.";setPadding(0,14,0,14)};root.addView(status)
+ root.addView(TextView(this).apply{text="ScreenPilot AI";textSize=28f});status=TextView(this).apply{text="Set permissions, enable Accessibility, then start preview and voice control.";setPadding(0,14,0,14)};root.addView(status)
  fun btn(t:String,f:()->Unit){root.addView(Button(this).apply{text=t;setOnClickListener{f()}})}
+ fun section(t:String){root.addView(TextView(this).apply{text=t;textSize=18f;setPadding(0,18,0,8)})}
+ section("Permissions and controls")
  btn("Grant microphone permission"){requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO),1)}
  btn("Allow floating overlay"){startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:$packageName")))}
  btn("Enable Accessibility service"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
- btn("Show ID grid"){if(Settings.canDrawOverlays(this))startService(Intent(this,OverlayService::class.java))else status.text="Allow overlay permission first."}
+ if(Build.VERSION.SDK_INT>=33)btn("Allow notifications"){requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),2)}
+ btn("Show ID grid and detected UI labels"){if(Settings.canDrawOverlays(this))startService(Intent(this,OverlayService::class.java))else status.text="Allow overlay permission first."}
+ btn("Refresh visible UI targets"){targets.text=ScreenPilotAccessibilityService.executeRefresh(this);status.text="Visible UI target list refreshed."}
  btn("Start live screen preview"){if(!Settings.canDrawOverlays(this))status.text="Allow overlay permission first." else{val m=getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager;startActivityForResult(m.createScreenCaptureIntent(),4102)}}
  btn("Stop screen preview"){stopService(Intent(this,ScreenPreviewService::class.java))}
  btn("Start voice listener"){if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=0)status.text="Grant microphone permission first." else{val i=Intent(this,VoiceCommandService::class.java);if(Build.VERSION.SDK_INT>=26)startForegroundService(i)else startService(i);status.text="Voice listener starting."}}
  btn("Stop voice listener"){startService(Intent(this,VoiceCommandService::class.java).setAction("STOP"))}
  btn("EMERGENCY STOP all services"){stopService(Intent(this,VoiceCommandService::class.java));stopService(Intent(this,ScreenPreviewService::class.java));stopService(Intent(this,OverlayService::class.java));status.text="All ScreenPilot services stopped."}
+ section("Settings")
+ root.addView(TextView(this).apply{text="Grid size (4–12)";textSize=14f})
+ root.addView(SeekBar(this).apply{max=8;progress=AppPrefs.grid(this@MainActivity)-4;setOnSeekBarChangeListener(object:SeekBar.OnSeekBarChangeListener{override fun onProgressChanged(s:SeekBar?,v:Int,u:Boolean){if(u){AppPrefs.setGrid(this@MainActivity,v+4);status.text="Grid size set to ${v+4} × ${v+4}."}};override fun onStartTrackingTouch(s:SeekBar?){};override fun onStopTrackingTouch(s:SeekBar?){}})})
+ root.addView(TextView(this).apply{text="Speech language";textSize=14f})
+ val langs=listOf("English (India)" to "en-IN","Hindi (India)" to "hi-IN","English (US)" to "en-US")
+ root.addView(Spinner(this).apply{adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,langs.map{it.first});setSelection(langs.indexOfFirst{it.second==AppPrefs.language(this@MainActivity)}.coerceAtLeast(0));onItemSelectedListener=object:android.widget.AdapterView.OnItemSelectedListener{override fun onNothingSelected(p:android.widget.AdapterView<*>?){};override fun onItemSelected(p:android.widget.AdapterView<*>?,v:android.view.View?,pos:Int,id:Long){AppPrefs.setLanguage(this@MainActivity,langs[pos].second)}}})
+ root.addView(CheckBox(this).apply{text="Prefer offline speech recognition (provider may still use network)";isChecked=AppPrefs.offline(this@MainActivity);setOnCheckedChangeListener{_,v->AppPrefs.setOffline(this@MainActivity,v)}})
+ root.addView(TextView(this).apply{text="Gesture sensitivity";textSize=14f})
+ root.addView(SeekBar(this).apply{max=9;progress=AppPrefs.sensitivity(this@MainActivity)-1;setOnSeekBarChangeListener(object:SeekBar.OnSeekBarChangeListener{override fun onProgressChanged(s:SeekBar?,v:Int,u:Boolean){if(u)AppPrefs.setSensitivity(this@MainActivity,v+1)};override fun onStartTrackingTouch(s:SeekBar?){};override fun onStopTrackingTouch(s:SeekBar?){}})})
+ root.addView(TextView(this).apply{text="Preview width";textSize=14f})
+ root.addView(SeekBar(this).apply{max=340;progress=AppPrefs.previewWidth(this@MainActivity)-180;setOnSeekBarChangeListener(object:SeekBar.OnSeekBarChangeListener{override fun onProgressChanged(s:SeekBar?,v:Int,u:Boolean){if(u)AppPrefs.setPreviewWidth(this@MainActivity,v+180)};override fun onStartTrackingTouch(s:SeekBar?){};override fun onStopTrackingTouch(s:SeekBar?){}})})
+ section("Supported spoken commands")
+ root.addView(TextView(this).apply{text="Tap ID A01 • Long press ID B02 • Drag ID B02 to ID C03 • Swipe up/down/left/right • Tap ID UI01 • Tap button Save\n\nUI IDs come from Android accessibility data. Some apps expose no usable labels; use coordinate IDs as fallback.";setPadding(0,8,0,12)})
+ section("Detected interface elements");targets=TextView(this).apply{textSize=12f};root.addView(targets)
+ section("Recent action history");history=TextView(this).apply{textSize=12f};root.addView(history)
  btn("Clear history"){ActionLog.clear(this);refresh()}
- root.addView(TextView(this).apply{text="Commands: Tap ID A01 • Long press ID B02 • Drag ID B02 to ID C03 • Swipe up/down/left/right\n\nScreen capture needs Android approval. Gesture completion does not prove app acceptance.";setPadding(0,16,0,14)})
- root.addView(TextView(this).apply{text="Recent action history";textSize=18f});history=TextView(this).apply{textSize=13f};root.addView(history)
- val scroll=ScrollView(this);scroll.addView(root);setContentView(scroll);refresh()}
+ section("Privacy and limitations")
+ root.addView(TextView(this).apply{text="ScreenPilot does not connect to Gemini or upload screen images itself. Screen capture is processed in memory for the preview. Speech is handled by the Android speech provider selected in settings. Accessibility access can read visible UI text and controls in apps you use; enable it only while you want ScreenPilot active. Protected content may be hidden. Screen changes are signals, not proof that the intended action succeeded."})
+ val scroll=ScrollView(this);scroll.addView(root);setContentView(scroll);refresh();refreshTargets()}
  @Deprecated("Android compatibility") override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?){super.onActivityResult(requestCode,resultCode,data);if(requestCode==4102){if(resultCode==RESULT_OK&&data!=null){val i=Intent(this,ScreenPreviewService::class.java).putExtra(ScreenPreviewService.CODE,resultCode).putExtra(ScreenPreviewService.DATA,data);if(Build.VERSION.SDK_INT>=26)startForegroundService(i)else startService(i);status.text="Screen capture approved; preview starting."}else status.text="Screen capture not approved."}}
- override fun onResume(){super.onResume();if(::history.isInitialized)refresh()}
- private fun refresh(){history.text=ActionLog.read(this).take(20).joinToString("\n"){val a=it.split("|",limit=3);if(a.size==3)"[${a[0]}] ${a[1]} — ${a[2]}" else it}.ifBlank{"No actions yet."}}
+ override fun onResume(){super.onResume();if(::history.isInitialized){refresh();refreshTargets()}}
+ private fun refresh(){history.text=ActionLog.read(this).take(30).joinToString("\n"){val a=it.split("|",limit=3);if(a.size==3)"[${a[0]}] ${a[1]} — ${a[2]}" else it}.ifBlank{"No actions yet."}}
+ private fun refreshTargets(){targets.text=NodeCatalog.targets(this).joinToString("\n"){"${it.id} • ${it.label}"}.ifBlank{"No UI elements detected yet. Open another app and refresh."}}
 }

@@ -1,6 +1,7 @@
 package com.screenpilot.ai
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -29,7 +30,7 @@ class MainActivity:Activity(){
   section("Permissions and controls")
   btn("Grant microphone permission"){requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO),1)}
   btn("Allow floating overlay"){startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:$packageName")))}
-  btn("Enable Accessibility service"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
+  btn("Enable Accessibility service"){showAccessibilityDisclosure()}
   if(Build.VERSION.SDK_INT>=33)btn("Allow notifications"){requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),2)}
   btn("Show ID grid and detected UI labels"){if(Settings.canDrawOverlays(this))startService(Intent(this,OverlayService::class.java))else status.text="Allow overlay permission first."}
   btn("Refresh visible UI targets"){targets.text=ScreenPilotAccessibilityService.executeRefresh(this);status.text="Visible UI target list refreshed."}
@@ -38,7 +39,7 @@ class MainActivity:Activity(){
   btn("Resume screen preview"){startService(Intent(this,ScreenPreviewService::class.java).setAction("RESUME"))}
   btn("Stop screen preview"){stopService(Intent(this,ScreenPreviewService::class.java))}
   btn("Hide ID grid"){stopService(Intent(this,OverlayService::class.java))}
-  btn("Start voice listener"){if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED)status.text="Grant microphone permission first." else{val i=Intent(this,VoiceCommandService::class.java);if(Build.VERSION.SDK_INT>=26)startForegroundService(i)else startService(i);status.text="Voice listener starting."}}
+  btn("Start voice listener"){showVoiceDisclosure()}
   btn("Stop voice listener"){startService(Intent(this,VoiceCommandService::class.java).setAction("STOP"))}
   btn("EMERGENCY STOP all services"){stopService(Intent(this,VoiceCommandService::class.java));stopService(Intent(this,ScreenPreviewService::class.java));stopService(Intent(this,OverlayService::class.java));status.text="All ScreenPilot services stopped."}
   section("Settings")
@@ -61,6 +62,7 @@ class MainActivity:Activity(){
   section("Recent action history")
   history=TextView(this).apply{textSize=12f};root.addView(history)
   btn("Clear history"){ActionLog.clear(this);refresh()}
+  btn("Read privacy policy"){try{startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/abhish1yadav01-del/ScreenPilot-AI/blob/main/PRIVACY.md")))}catch(_:Exception){status.text="Could not open privacy policy."}}
   section("Privacy and limitations")
   root.addView(TextView(this).apply{text="ScreenPilot does not connect to Gemini or upload screen images itself. Screen capture is processed in memory for the preview and local on-device OCR; OCR is not a visual reasoning model. Speech is handled by the Android speech provider selected in settings. Accessibility access can read visible UI text and controls in apps you use; enable it only while you want ScreenPilot active. Protected content may be hidden. Screen changes are signals, not proof that the intended action succeeded."})
   val scroll=ScrollView(this);scroll.addView(root);setContentView(scroll)
@@ -69,6 +71,24 @@ class MainActivity:Activity(){
  @Deprecated("Android compatibility")
  override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?){super.onActivityResult(requestCode,resultCode,data);if(requestCode==4102){if(resultCode==RESULT_OK&&data!=null){val i=Intent(this,ScreenPreviewService::class.java).putExtra(ScreenPreviewService.CODE,resultCode).putExtra(ScreenPreviewService.DATA,data);if(Build.VERSION.SDK_INT>=26)startForegroundService(i)else startService(i);status.text="Screen capture approved; preview starting."}else status.text="Screen capture not approved."}}
  override fun onResume(){super.onResume();if(::history.isInitialized){refresh();refreshTargets();updateChecklist()}}
+ private fun showAccessibilityDisclosure(){
+  AlertDialog.Builder(this)
+   .setTitle("ScreenPilot Accessibility access")
+   .setMessage("If you continue, Android will let ScreenPilot inspect visible text, labels and control positions in the app currently on screen. ScreenPilot uses this only to show temporary UI IDs and carry out supported commands after you deliberately start the voice listener. It does not read passwords by design, but visible content in other apps may still be exposed to the accessibility service. Current target labels and screen bounds are stored locally on this device. Do not use ScreenPilot on banking, payment, password or other sensitive screens. You can stop the listener and disable this service at any time in Android Settings. Continue only if you understand and agree.")
+   .setNegativeButton("Cancel",null)
+   .setPositiveButton("Continue to Android settings"){_,_->startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
+   .show()
+ }
+ private fun showVoiceDisclosure(){
+  AlertDialog.Builder(this)
+   .setTitle("ScreenPilot microphone use")
+   .setMessage("While the voice listener is running, ScreenPilot uses the microphone to recognize spoken commands. Recognition is handled by the speech-recognition provider on your Android device; depending on that provider and its settings, audio may be processed on-device or sent to its service. ScreenPilot stores a short local action history that can include recognized command text. Tap Stop voice listener when finished. Start only when you intend ScreenPilot to listen.")
+   .setNegativeButton("Cancel",null)
+   .setPositiveButton("Continue"){_,_->
+    if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED)status.text="Grant microphone permission first."
+    else{val i=Intent(this,VoiceCommandService::class.java);if(Build.VERSION.SDK_INT>=26)startForegroundService(i)else startService(i);status.text="Voice listener starting."}
+   }.show()
+ }
  private fun updateChecklist(){
   val enabled=Settings.Secure.getString(contentResolver,Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
   val component=ComponentName(this,ScreenPilotAccessibilityService::class.java).flattenToString()

@@ -22,8 +22,9 @@ class ScreenPreviewService:Service(){
  if(Build.VERSION.SDK_INT>=29)startForeground(10,n,ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)else startForeground(10,n)
  try{projection=(getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager).getMediaProjection(code,data);val w=resources.displayMetrics.widthPixels.coerceAtLeast(1);val h=resources.displayMetrics.heightPixels.coerceAtLeast(1);val dpi=resources.displayMetrics.densityDpi
  thread=HandlerThread("SP-capture").apply{start()};worker=Handler(thread!!.looper);reader=ImageReader.newInstance(w,h,PixelFormat.RGBA_8888,2);reader?.setOnImageAvailableListener({r->drawFrame(r)},worker)
+ projection?.registerCallback(object:MediaProjection.Callback(){override fun onStop(){stopSelf()}},worker)
  display=projection?.createVirtualDisplay("ScreenPilotPreview",w,h,dpi,DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,reader?.surface,null,worker)
- projection?.registerCallback(object:MediaProjection.Callback(){override fun onStop(){stopSelf()}},worker);attach();OverlayService.status(this,"Live screen preview active")
+ attach();OverlayService.status(this,"Live screen preview active")
  }catch(e:Exception){OverlayService.status(this,"Preview failed: "+e.javaClass.simpleName);stopSelf()};return START_NOT_STICKY}
  private fun attach(){wm=getSystemService(WINDOW_SERVICE) as WindowManager;preview=ImageView(this).apply{scaleType=ImageView.ScaleType.FIT_CENTER;setBackgroundColor(0xDD101820.toInt());contentDescription="Live screen preview"}
  val p=WindowManager.LayoutParams(320,180,WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,PixelFormat.TRANSLUCENT).apply{gravity=Gravity.TOP or Gravity.START;x=10;y=100};wm?.addView(preview,p)}

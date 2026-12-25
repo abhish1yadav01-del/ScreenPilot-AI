@@ -24,3 +24,8 @@ GitHub Actions runs unit tests, Android lint and assembleDebug, then uploads the
 
 ## Optional release signing
 To make the release artifact installable as a production-signed APK, create and keep your own Android signing keystore. Add these repository Actions secrets: ANDROID_KEYSTORE_BASE64 (the keystore file encoded as Base64), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD. Never commit the keystore or passwords. Without those owner-controlled secrets, the workflow produces an unsigned release APK; the debug APK remains available for testing.
+
+
+## Play Protect and sensitive permissions
+
+This app uses Android AccessibilityService to read visible UI labels and dispatch user-requested gestures. Android/Google may block APKs installed from file managers or other internet-sideloading sources when they declare Accessibility access. A successful APK build or APK signature does not override Play Protect. The app now shows an in-app disclosure before opening Accessibility settings and before starting microphone listening. The maintainer must review Google's current Play Protect guidance and, if appropriate, submit a Play Protect appeal. Do not disable Play Protect to install this app. See [Google's developer guidance](https://developers.google.com/android/play-protect/warning-dev-guidance) and the [privacy policy](PRIVACY.md).

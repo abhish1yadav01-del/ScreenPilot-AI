@@ -35,3 +35,12 @@ To make the release artifact installable as a production-signed APK, create and 
 ## Play Protect and sensitive permissions
 
 This app uses Android AccessibilityService to read visible UI labels and dispatch user-requested gestures. Android/Google may block APKs installed from file managers or other internet-sideloading sources when they declare Accessibility access. A successful APK build or APK signature does not override Play Protect. The app now shows an in-app disclosure before opening Accessibility settings and before starting microphone listening. The maintainer must review Google's current Play Protect guidance and, if appropriate, submit a Play Protect appeal. Do not disable Play Protect to install this app. See [Google's developer guidance](https://developers.google.com/android/play-protect/warning-dev-guidance) and the [privacy policy](PRIVACY.md).
+
+
+## Separate Lite and Full editions (0.4.0)
+
+- **ScreenPilot Lite** uses a separate package ID (`com.screenpilot.ai.lite`) and excludes the Accessibility service and microphone voice-command service from its merged Android manifest. It provides the user-approved screen preview and on-device OCR; it does not dispatch screen gestures or provide voice automation.
+- **ScreenPilot Full** retains the existing user-directed voice and Accessibility-based gesture features. It requires explicit Android permissions and remains subject to Play Protect and Google Play policy review.
+- CI builds both debug and release variants independently. Debug APKs are for testing; release APKs are production-installable only when signed with the maintainer's stable private keystore. Keep that key and its passwords private and backed up.
+
+Removing Accessibility from Lite reduces one important sensitive capability; it cannot guarantee that Play Protect will never display a warning. Full cannot be made warning-free by changing its name, signing it, or hiding its behaviour. Install only builds from this repository and review any Android warning rather than disabling device protection.

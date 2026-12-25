@@ -1,45 +1,23 @@
 # ScreenPilot AI
 
-Native Android coordinate-gesture controller. The project is still an MVP and is **not yet device-verified**.
+Native Android voice-to-gesture assistant. It listens for explicit spoken commands and uses Android Accessibility metadata to identify visible controls. It does not connect to Gemini, access Gemini's private reasoning, or require an AI API key.
 
-## Workflow
-1. Grant microphone and overlay permissions and enable ScreenPilot's Accessibility service in Android Settings.
-2. Start the ID grid. Optionally start the live preview; Android will show its own screen-capture approval dialog for every capture session.
-3. Start voice listening, then switch to Gemini while Gemini is sharing the screen.
-4. Gemini must speak an explicit supported command aloud. ScreenPilot hears it through Android SpeechRecognizer, parses it locally and asks AccessibilityService to dispatch the gesture.
+## Features in this build
+- Kotlin Android app, min SDK 26 / target SDK 35.
+- Android SpeechRecognizer with configurable language and on-device preference.
+- Configurable 4×4 to 12×12 coordinate grid for fallback gestures.
+- Accessibility-based visible UI discovery: visible clickable/focusable/text nodes receive temporary UI01, UI02… labels.
+- Semantic commands: tap ID UI01, long press ID UI02, tap button Save, click element Search.
+- UI labels and bounding boxes displayed over the screen when accessible.
+- User-approved MediaProjection preview, movable by dragging, with configurable width.
+- Animated pointer and drag path, action history, accessibility-tree-change signals, emergency stop.
+- Settings for grid size, speech language, offline preference, gesture sensitivity and preview width.
+- Unit tests, lint and debug APK artifact workflow.
 
-There is no Gemini API, API key, account linking, or access to Gemini's private reasoning. Only audible speech is available to this app.
+## Limits and permissions
+Microphone permission is used for voice recognition. Overlay permission displays the grid, labels, pointer and preview. Accessibility permission reads visible UI labels/bounds and dispatches explicit gestures. Screen capture requires Android's own approval each session. Speech providers may process audio according to their own policies; offline availability depends on installed language models.
 
-## Implemented in source
-- Kotlin native Android app, min SDK 26, target SDK 35.
-- Accessibility gestures: tap, long press, drag and directional swipe.
-- Explicit command parser with basic spoken digit normalization and duplicate suppression.
-- Non-touchable 8×8 coordinate grid (A01–H08).
-- User-approved MediaProjection live preview in a small floating window, with a foreground notification and visible stop control in the app.
-- Bounded local action history: heard, parsed, dispatched, completed, rejected, cancelled and failed.
-- Animated touch ripple and drag trail overlay.
-- Emergency stop for ScreenPilot's voice, preview and grid services.
-- GitHub Actions debug APK build and artifact upload.
+Accessibility metadata is not exposed by every app or control. Games, canvas-based interfaces, protected windows and custom views may have no usable labels. This is not a universal visual AI model. A click accepted by Android or an accessibility-tree change is not proof that the intended task succeeded. Coordinate accuracy can still be affected by cutouts, system bars, keyboard, split-screen, display scaling and OEM behavior. Gemini playback may conflict with microphone recognition. No physical-device validation has been performed.
 
-## Supported commands
-- Tap ID A01 / Click ID A01
-- Long press ID B02 / Hold ID B02
-- Drag ID B02 to ID C03
-- Swipe up, down, left or right
-
-Only rows A–H and columns 01–08 are accepted. Unsupported or ambiguous commands are rejected. Destructive actions are intentionally not supported.
-
-## Important limits
-- The grid uses uniform display coordinates. Status/navigation bars, cutouts, keyboards, rotation, display scaling, split-screen and app-specific layouts can shift targets. The preview helps the user inspect the screen but does not automatically detect semantic UI elements.
-- Gesture dispatch/completion is not proof that the target app accepted the action. There is no robust visual state verification or automatic retry.
-- Gemini audio playback and microphone recognition may conflict because of audio focus, echo cancellation, microphone privacy, Bluetooth routing or OEM firmware. Test on the actual phone.
-- The app prefers Android's on-device recognizer when available, but offline models and language availability vary. The fallback recognizer may use network services. No zero-data or fully offline guarantee.
-- Secure/protected windows and restricted system surfaces may not be capturable or controllable.
-- Android requires the user to explicitly enable Accessibility, grant overlay access and approve each screen-capture session. ScreenPilot cannot bypass those controls.
-- No real-device test on Realme GT 6T has been performed by the development environment. The app still needs manual installation and validation.
-
-## Build and APK
-GitHub Actions runs `gradle assembleDebug` and uploads `app-debug.apk` as the artifact named `ScreenPilot-AI-debug` when the build succeeds. Open the latest successful run under Actions and download the artifact. This is a debug APK, not a signed Play Store release.
-
-## Privacy
-No AI API is called by ScreenPilot. Speech recognition is performed by the Android recognition provider selected by the device. The app stores a bounded local text action history; it does not intentionally save microphone recordings or screen frames to disk.
+## Build and release
+GitHub Actions runs unit tests, Android lint and assembleDebug, then uploads the ScreenPilot-AI-debug artifact. This is a debug APK, not a production-signed Play Store release. A production release requires an owner-controlled signing key; no signing secret is stored in this repository.

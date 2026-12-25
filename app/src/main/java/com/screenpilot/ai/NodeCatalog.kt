@@ -30,5 +30,5 @@ object NodeCatalog {
  fun ocrTargets(c:android.content.Context):List<Target>{val p=c.getSharedPreferences("sp_ui",0);if(System.currentTimeMillis()-p.getLong("ocr_updated",0L)>5000L)return emptyList();return decode(p.getString("ocr_targets","").orEmpty())}
  fun allTargets(c:android.content.Context)=targets(c)+ocrTargets(c)
  private fun encode(a:List<Target>)=a.joinToString("\n"){it.id+"|"+it.label+"|"+listOf(it.bounds.left,it.bounds.top,it.bounds.right,it.bounds.bottom).joinToString(",")+"|"+it.nodePath}
- private fun decode(raw:String):List<Target>=raw.lineSequence().mapNotNull{line->val p=line.split("|",limit=4);if(p.size<3)null else try{val b=p[2].split(",").map{it.toInt()};if(b.size!=4)null else Target(p[0],p[1],Rect(b[0],b[1],b[2],b[3]),p.getOrElse(3){""})}catch(_:Exception){null}}.toList()
+ private fun decode(raw:String):List<Target> =raw.lineSequence().mapNotNull{line->val p=line.split("|",limit=4);if(p.size<3)null else try{val b=p[2].split(",").map{it.toInt()};if(b.size!=4)null else Target(p[0],p[1],Rect(b[0],b[1],b[2],b[3]),p.getOrElse(3){""})}catch(_:Exception){null}}.toList()
 }

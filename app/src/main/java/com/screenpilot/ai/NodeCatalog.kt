@@ -8,7 +8,7 @@ object NodeCatalog {
   val root=service.rootInActiveWindow?:return emptyList();val found=mutableListOf<Pair<AccessibilityNodeInfo,Rect>>()
   fun walk(n:AccessibilityNodeInfo,d:Int){if(d>18||found.size>=80)return
    if(n.isVisibleToUser){val r=Rect();n.getBoundsInScreen(r);val label=n.text?.toString().orEmpty().ifBlank{n.contentDescription?.toString().orEmpty()};if(r.width()>18&&r.height()>18&&(n.isClickable||n.isFocusable||label.isNotBlank()))found.add(AccessibilityNodeInfo.obtain(n) to r)}
-   for(i in 0 until n.childCount){val child=n.getChild(i)?:continue;walk(child,d+1)}
+   for(i in 0 until n.childCount){val child=n.getChild(i)?:continue;try{walk(child,d+1)}finally{child.recycle()}}
   }
   walk(root,0)
   val sorted=found.sortedWith(compareBy<Pair<AccessibilityNodeInfo,Rect>>{it.second.top}.thenBy{it.second.left}).take(60)

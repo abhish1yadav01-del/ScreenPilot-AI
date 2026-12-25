@@ -10,7 +10,7 @@ class ScreenPilotAccessibilityService:AccessibilityService(){
  override fun onServiceConnected(){instance=this;OverlayService.status(this,"Gesture service connected")}
  override fun onDestroy(){if(instance===this)instance=null;super.onDestroy()}
  fun run(cmd:Cmd):Boolean{
-  val dm=DisplayMetrics(); @Suppress("DEPRECATION") windowManager.defaultDisplay.getRealMetrics(dm)
+  val dm=DisplayMetrics(); @Suppress("DEPRECATION") (getSystemService(WINDOW_SERVICE) as android.view.WindowManager).defaultDisplay.getRealMetrics(dm)
   val w=dm.widthPixels.toFloat();val h=dm.heightPixels.toFloat()
   fun p(id:String):Pair<Float,Float>?{if(!Regex("^[A-H]0[1-8]$").matches(id))return null;val row=id[0]-'A';val col=id.substring(1).toInt()-1;return Pair((col+.5f)*w/8,(row+.5f)*h/8)}
   val path=Path();val ms:Long

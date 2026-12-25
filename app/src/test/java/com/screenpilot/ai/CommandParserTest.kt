@@ -14,5 +14,8 @@ class CommandParserTest{
  @Test fun textTarget(){assertEquals(Cmd.UiTap("TXT02"),CommandParser.parse("Tap ID TXT zero two"))}
  @Test fun namedTextTarget(){assertEquals(Cmd.UiTap("Save"),CommandParser.parse("Tap text Save"))}
  @Test fun commandEmbeddedInSentenceRejected(){assertNull(CommandParser.parse("Gemini says tap ID A01 now"))}
+ @Test fun textId(){assertEquals(Cmd.UiTap("TXT02"),CommandParser.parse("Tap ID TXT zero two"))}
+ @Test fun namedTextTarget(){assertEquals(Cmd.UiTap("Save"),CommandParser.parse("Tap text Save"))}
+ @Test fun commandInsideConversationRejected(){assertNull(CommandParser.parse("Gemini says tap ID A01 now"))}
  @Test fun ambiguousCommandRejected(){assertNull(CommandParser.parse("maybe tap the save button"))}
 }

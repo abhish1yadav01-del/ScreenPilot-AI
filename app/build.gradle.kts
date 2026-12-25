@@ -28,3 +28,20 @@ android {
 dependencies {
     testImplementation("junit:junit:4.13.2")
 }
+
+val releaseStoreBase64 = System.getenv("ANDROID_KEYSTORE_BASE64")
+val releaseStorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+val releaseKeyAlias = System.getenv("ANDROID_KEY_ALIAS")
+val releaseKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+if (listOf(releaseStoreBase64, releaseStorePassword, releaseKeyAlias, releaseKeyPassword).all { !it.isNullOrBlank() }) {
+    val keystoreFile = file("$buildDir/release-signing.jks")
+    keystoreFile.parentFile.mkdirs()
+    keystoreFile.writeBytes(java.util.Base64.getDecoder().decode(releaseStoreBase64))
+    android.signingConfigs.create("release") {
+        storeFile = keystoreFile
+        storePassword = releaseStorePassword
+        keyAlias = releaseKeyAlias
+        keyPassword = releaseKeyPassword
+    }
+    android.buildTypes.getByName("release").signingConfig = android.signingConfigs.getByName("release")
+}

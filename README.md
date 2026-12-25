@@ -21,3 +21,6 @@ Accessibility metadata is not exposed by every app or control. Games, canvas-bas
 
 ## Build and release
 GitHub Actions runs unit tests, Android lint and assembleDebug, then uploads the ScreenPilot-AI-debug artifact. This is a debug APK, not a production-signed Play Store release. A production release requires an owner-controlled signing key; no signing secret is stored in this repository.
+
+## Optional release signing
+To make the release artifact installable as a production-signed APK, create and keep your own Android signing keystore. Add these repository Actions secrets: ANDROID_KEYSTORE_BASE64 (the keystore file encoded as Base64), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD. Never commit the keystore or passwords. Without those owner-controlled secrets, the workflow produces an unsigned release APK; the debug APK remains available for testing.

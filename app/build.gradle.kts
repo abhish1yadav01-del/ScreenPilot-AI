@@ -1,3 +1,4 @@
+import java.util.Base64
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -36,7 +37,7 @@ val releaseKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
 if (listOf(releaseStoreBase64, releaseStorePassword, releaseKeyAlias, releaseKeyPassword).all { !it.isNullOrBlank() }) {
     val keystoreFile = file("$buildDir/release-signing.jks")
     keystoreFile.parentFile.mkdirs()
-    keystoreFile.writeBytes(java.util.Base64.getDecoder().decode(releaseStoreBase64!!))
+    keystoreFile.writeBytes(Base64.getDecoder().decode(releaseStoreBase64!!))
     android.signingConfigs.create("release") {
         storeFile = keystoreFile
         storePassword = releaseStorePassword!!

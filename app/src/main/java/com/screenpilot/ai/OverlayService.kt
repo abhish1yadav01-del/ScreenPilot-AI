@@ -9,7 +9,8 @@ import android.provider.Settings
 import android.view.*
 import android.widget.TextView
 class OverlayService:Service(){
- private var wm:WindowManager?=null;private var grid:Grid?=null;private var badge:TextView?=null
+ private var wm:WindowManager?=null;private var grid:Grid?=null;private var badge:TextView?=null;private val main=Handler(Looper.getMainLooper())
+ override fun onCreate(){super.onCreate();instance=this}
  override fun onBind(i:Intent?):IBinder?=null
  override fun onStartCommand(i:Intent?,f:Int,id:Int):Int{
   if(i?.action=="STATUS"){badge?.text=i.getStringExtra("msg")?:"ScreenPilot";return START_STICKY}
@@ -23,7 +24,7 @@ class OverlayService:Service(){
   val bp=WindowManager.LayoutParams(-2,-2,WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,PixelFormat.TRANSLUCENT).apply{gravity=Gravity.TOP or Gravity.END;x=10;y=90}
   wm?.addView(badge,bp);return START_STICKY
  }
- override fun onDestroy(){try{grid?.let{wm?.removeView(it)};badge?.let{wm?.removeView(it)}}catch(_:Exception){};grid=null;badge=null;super.onDestroy()}
+ override fun onDestroy(){try{grid?.let{wm?.removeView(it)};badge?.let{wm?.removeView(it)}}catch(_:Exception){};grid=null;badge=null;if(instance===this)instance=null;super.onDestroy()}
  private class Grid(c:Context):View(c){
   private val p=Paint().apply{color=0x6678D7FF;strokeWidth=1f;style=Paint.Style.STROKE}
   private val t=Paint().apply{color=0xCCFFFFFF.toInt();textSize=20f;textAlign=Paint.Align.CENTER}
@@ -41,8 +42,9 @@ class OverlayService:Service(){
   }
  }
  companion object{
-  fun status(c:Context,s:String){try{c.startService(Intent(c,OverlayService::class.java).setAction("STATUS").putExtra("msg",s))}catch(_:Exception){}}
-  fun pointer(c:Context,x1:Float,y1:Float,x2:Float,y2:Float){try{c.startService(Intent(c,OverlayService::class.java).setAction("POINTER").putExtra("x1",x1).putExtra("y1",y1).putExtra("x2",x2).putExtra("y2",y2))}catch(_:Exception){}}
-  fun setTargets(c:Context,list:List<NodeCatalog.Target>){try{c.startService(Intent(c,OverlayService::class.java).setAction("TARGETS"))}catch(_:Exception){}}
+  @Volatile private var instance:OverlayService?=null
+  fun status(c:Context,s:String){val service=instance;if(service!=null){service.main.post{service.badge?.text=s};return};try{c.startService(Intent(c,OverlayService::class.java).setAction("STATUS").putExtra("msg",s))}catch(_:Exception){}}
+  fun pointer(c:Context,x1:Float,y1:Float,x2:Float,y2:Float){val service=instance;if(service!=null){service.main.post{service.grid?.show(x1,y1,x2,y2)};return};try{c.startService(Intent(c,OverlayService::class.java).setAction("POINTER").putExtra("x1",x1).putExtra("y1",y1).putExtra("x2",x2).putExtra("y2",y2))}catch(_:Exception){}}
+  fun setTargets(c:Context,list:List<NodeCatalog.Target>){val service=instance;if(service!=null){service.main.post{service.grid?.invalidate()};return};try{c.startService(Intent(c,OverlayService::class.java).setAction("TARGETS"))}catch(_:Exception){}}
  }
 }

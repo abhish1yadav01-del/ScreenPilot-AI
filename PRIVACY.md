@@ -14,7 +14,7 @@ ScreenPilot AI is an Android utility that can display a screen preview, identify
 
 ## How data is used and shared
 
-ScreenPilot uses this information only to display the preview, identify visible targets, recognize the commands the user asks it to listen for, and perform the corresponding supported gesture. The app does not include an account system, advertising SDK or analytics SDK. The app does not itself upload screen frames, OCR results, accessibility labels or action history to a ScreenPilot server. Speech recognition is handled by the Android provider selected on the device, which may have its own network processing and privacy practices.
+ScreenPilot uses this information only to display the preview, identify visible targets, recognize the commands the user asks it to listen for, and perform the corresponding supported gesture. The app does not include an account system, advertising SDK or analytics SDK. The app does not itself upload screen frames, OCR results, accessibility labels or action history to a ScreenPilot server. The Accessibility service is a core app-control feature, not a disability-assistance feature. It is not used to bypass another app's security controls, capture credentials intentionally, or make decisions on behalf of the user. Speech recognition is handled by the Android provider selected on the device, which may have its own network processing and privacy practices.
 
 The app manifest does not request the Android Internet permission. This does not prevent a separate Android speech-recognition provider from using its own network access.
 
@@ -34,3 +34,9 @@ ScreenPilot is a general-purpose utility and is not designed to collect personal
 
 For privacy questions, contact the project maintainer through the [ScreenPilot AI GitHub profile](https://github.com/abhish1yadav01-del).
 
+
+## Google Play and Accessibility API disclosure
+
+ScreenPilot is a general-purpose user-directed screen-control utility. Accessibility access is optional and is used to read visible control labels and bounds, show temporary target IDs, and execute explicit tap, long-press and gesture commands spoken by the user. It is not marketed as an accessibility tool for users with disabilities. The app presents an in-app disclosure and requires affirmative consent before opening Android Accessibility settings. Users can decline, revoke the service in Android Settings, and stop listening at any time. The service does not intentionally collect credentials; however, Android may expose visible text from the active app, so users are warned not to use it on sensitive screens.
+
+A Play Store release must complete the current Play Console Accessibility API declaration, provide the required demonstration video and store-listing disclosures, and accurately complete Data safety and app-content forms. These repository changes do not constitute Google's approval or guarantee that Play Protect will not warn about sideloaded APKs.

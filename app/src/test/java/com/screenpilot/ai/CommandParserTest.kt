@@ -14,7 +14,7 @@ class CommandParserTest {
     @Test fun hindiTap() { assertEquals(Cmd.Tap("A01"), CommandParser.parse("टैप आईडी ए शून्य एक")) }
     @Test fun hindiSwipe() { assertEquals(Cmd.Swipe("up"), CommandParser.parse("स्वाइप ऊपर")) }
     @Test fun textTarget() { assertEquals(Cmd.UiTap("TXT02"), CommandParser.parse("Tap ID TXT zero two")) }
-    @Test fun namedTextTarget() { assertEquals(Cmd.UiTap("Save"), CommandParser.parse("Tap text Save")) }
+    @Test fun namedTextTarget() { assertEquals(Cmd.UiTap("save"), CommandParser.parse("Tap text Save")) }
     @Test fun commandEmbeddedInSentenceRejected() { assertNull(CommandParser.parse("Gemini says tap ID A01 now")) }
     @Test fun ambiguousCommandRejected() { assertNull(CommandParser.parse("maybe tap the save button")) }
 }

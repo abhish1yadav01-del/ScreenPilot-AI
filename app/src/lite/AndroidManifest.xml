@@ -10,5 +10,9 @@
         <service
             android:name=".VoiceCommandService"
             tools:node="remove" />
+        <service
+            android:name=".ScreenPreviewService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
     </application>
 </manifest>
